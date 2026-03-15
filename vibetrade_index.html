@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VibeTrade — Trade Skills, Not Money</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --purple: #7c3aed;
+  --purple-light: #a78bfa;
+  --purple-dark: #5b21b6;
+  --purple-faint: #ede9fe;
+  --dark: #0f0a1e;
+  --dark2: #1a1033;
+  --gray: #6b7280;
+  --gray-light: #f3f0ff;
+  --white: #ffffff;
+  --success: #10b981;
+  --warn: #f59e0b;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--white); color:var(--dark); }
+h1,h2,h3,h4 { font-family:'Syne',sans-serif; }
+
+/* NAV */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 32px;
+  background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(124,58,237,0.1);
+}
+.logo { font-family:'Syne',sans-serif; font-weight:800; font-size:22px; color:var(--purple); cursor:pointer; }
+.logo span { color:var(--dark); }
+.nav-links { display:flex; gap:8px; }
+.nav-links button {
+  padding:9px 20px; border-radius:50px; font-family:'DM Sans',sans-serif;
+  font-size:14px; font-weight:500; cursor:pointer; border:none;
+  transition:all .2s;
+}
+.btn-ghost { background:transparent; color:var(--dark); }
+.btn-ghost:hover { background:var(--gray-light); }
+.btn-primary { background:var(--purple); color:white; }
+.btn-primary:hover { background:var(--purple-dark); }
+
+/* PAGES */
+.page { display:none; min-height:100vh; padding-top:72px; }
+.page.active { display:block; }
+
+/* HERO */
+#hero {
+  background: linear-gradient(135deg, #0f0a1e 0%, #1a1033 50%, #2d1b69 100%);
+  min-height:100vh; display:flex; align-items:center; padding-top:0;
+  position:relative; overflow:hidden;
+}
+.hero-bg-dots {
+  position:absolute; inset:0;
+  background-image: radial-gradient(rgba(124,58,237,0.15) 1px, transparent 1px);
+  background-size:40px 40px;
+}
+.hero-content { position:relative; z-index:1; max-width:800px; margin:0 auto; padding:80px 32px; text-align:center; }
+.hero-badge {
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(124,58,237,0.2); border:1px solid rgba(124,58,237,0.4);
+  border-radius:50px; padding:8px 20px; margin-bottom:32px;
+  font-size:13px; color:var(--purple-light); font-weight:500;
+}
+.hero-badge span { width:6px; height:6px; background:var(--purple-light); border-radius:50%; display:inline-block; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.hero-title { font-size:clamp(42px,7vw,80px); font-weight:800; color:white; line-height:1.05; margin-bottom:24px; }
+.hero-title em { font-style:normal; color:var(--purple-light); }
+.hero-sub { font-size:18px; color:rgba(255,255,255,0.6); line-height:1.7; max-width:520px; margin:0 auto 40px; }
+.hero-cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+.btn-lg { padding:16px 36px; border-radius:50px; font-size:16px; font-weight:600; cursor:pointer; border:none; font-family:'DM Sans',sans-serif; transition:all .2s; }
+.btn-lg-primary { background:var(--purple); color:white; }
+.btn-lg-primary:hover { background:var(--purple-dark); transform:translateY(-1px); }
+.btn-lg-outline { background:transparent; color:white; border:1px solid rgba(255,255,255,0.3); }
+.btn-lg-outline:hover { background:rgba(255,255,255,0.1); }
+.hero-stats { display:flex; gap:40px; justify-content:center; margin-top:64px; }
+.stat { text-align:center; }
+.stat-num { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; color:white; }
+.stat-label { font-size:13px; color:rgba(255,255,255,0.4); margin-top:4px; }
+
+/* HOW IT WORKS */
+.how { padding:100px 32px; max-width:1000px; margin:0 auto; }
+.section-label { font-size:13px; font-weight:600; color:var(--purple); text-transform:uppercase; letter-spacing:2px; margin-bottom:16px; }
+.section-title { font-size:clamp(28px,4vw,44px); font-weight:800; margin-bottom:16px; }
+.section-sub { font-size:17px; color:var(--gray); max-width:480px; line-height:1.7; margin-bottom:60px; }
+.steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:32px; }
+.step-card {
+  background:var(--gray-light); border-radius:20px; padding:32px;
+  position:relative; overflow:hidden;
+  transition:transform .2s, box-shadow .2s;
+}
+.step-card:hover { transform:translateY(-4px); box-shadow:0 20px 40px rgba(124,58,237,0.12); }
+.step-num {
+  width:48px; height:48px; background:var(--purple); color:white;
+  border-radius:14px; display:flex; align-items:center; justify-content:center;
+  font-family:'Syne',sans-serif; font-size:20px; font-weight:800; margin-bottom:20px;
+}
+.step-card h3 { font-size:20px; margin-bottom:10px; }
+.step-card p { font-size:15px; color:var(--gray); line-height:1.6; }
+
+/* CATEGORIES */
+.categories-section { background:var(--dark); padding:80px 32px; }
+.categories-inner { max-width:1000px; margin:0 auto; }
+.categories-section .section-title { color:white; }
+.categories-section .section-sub { color:rgba(255,255,255,0.5); }
+.cat-grid { display:flex; flex-wrap:wrap; gap:12px; }
+.cat-pill {
+  display:flex; align-items:center; gap:8px;
+  background:rgba(124,58,237,0.15); border:1px solid rgba(124,58,237,0.3);
+  border-radius:50px; padding:10px 20px;
+  color:var(--purple-light); font-size:15px; cursor:pointer;
+  transition:all .2s;
+}
+.cat-pill:hover { background:rgba(124,58,237,0.3); transform:scale(1.03); }
+.cat-icon { font-size:18px; }
+
+/* SKILLS BROWSE */
+.browse-section { padding:80px 32px; max-width:1100px; margin:0 auto; }
+.skill-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:24px; margin-top:40px; }
+.skill-card {
+  background:white; border:1px solid #e9e3ff; border-radius:20px; padding:24px;
+  cursor:pointer; transition:all .2s;
+}
+.skill-card:hover { border-color:var(--purple); box-shadow:0 8px 32px rgba(124,58,237,0.1); transform:translateY(-2px); }
+.skill-card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; }
+.skill-cat-badge {
+  font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px;
+  padding:4px 12px; border-radius:50px; background:var(--purple-faint); color:var(--purple);
+}
+.skill-stars { color:var(--warn); font-size:13px; }
+.skill-name { font-family:'Syne',sans-serif; font-size:18px; font-weight:700; margin-bottom:8px; }
+.skill-desc { font-size:14px; color:var(--gray); line-height:1.6; margin-bottom:16px; }
+.skill-footer { display:flex; align-items:center; justify-content:space-between; }
+.skill-user { display:flex; align-items:center; gap:8px; }
+.avatar {
+  width:32px; height:32px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:white;
+}
+.skill-location { font-size:13px; color:var(--gray); }
+.btn-swap {
+  padding:8px 18px; background:var(--purple); color:white;
+  border:none; border-radius:50px; font-size:13px; font-weight:600;
+  cursor:pointer; transition:all .2s; font-family:'DM Sans',sans-serif;
+}
+.btn-swap:hover { background:var(--purple-dark); }
+
+/* SEARCH BAR */
+.search-bar {
+  display:flex; gap:12px; flex-wrap:wrap;
+  background:var(--gray-light); border-radius:16px; padding:16px; margin-bottom:32px;
+}
+.search-input {
+  flex:1; min-width:200px; padding:12px 16px; border:1px solid #e5e7eb;
+  border-radius:10px; font-family:'DM Sans',sans-serif; font-size:15px;
+  outline:none; transition:border-color .2s;
+}
+.search-input:focus { border-color:var(--purple); }
+.filter-select {
+  padding:12px 16px; border:1px solid #e5e7eb; border-radius:10px;
+  font-family:'DM Sans',sans-serif; font-size:14px; outline:none;
+  background:white; cursor:pointer;
+}
+.btn-search {
+  padding:12px 24px; background:var(--purple); color:white; border:none;
+  border-radius:10px; font-size:14px; font-weight:600; cursor:pointer;
+  font-family:'DM Sans',sans-serif; white-space:nowrap;
+}
+
+/* AUTH FORMS */
+.auth-page { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:80px 16px; background:var(--gray-light); }
+.auth-card { background:white; border-radius:24px; padding:40px; width:100%; max-width:440px; box-shadow:0 20px 60px rgba(124,58,237,0.1); }
+.auth-logo { text-align:center; margin-bottom:32px; }
+.auth-logo .logo { font-size:28px; }
+.auth-title { font-size:26px; font-weight:800; margin-bottom:8px; }
+.auth-sub { font-size:15px; color:var(--gray); margin-bottom:32px; }
+.form-group { margin-bottom:20px; }
+.form-label { display:block; font-size:13px; font-weight:600; margin-bottom:8px; color:var(--dark); }
+.form-input {
+  width:100%; padding:13px 16px; border:1.5px solid #e5e7eb; border-radius:12px;
+  font-family:'DM Sans',sans-serif; font-size:15px; outline:none; transition:border-color .2s;
+}
+.form-input:focus { border-color:var(--purple); }
+.form-input::placeholder { color:#9ca3af; }
+.btn-full { width:100%; padding:14px; background:var(--purple); color:white; border:none; border-radius:12px; font-size:16px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:background .2s; }
+.btn-full:hover { background:var(--purple-dark); }
+.auth-switch { text-align:center; margin-top:20px; font-size:14px; color:var(--gray); }
+.auth-switch a { color:var(--purple); text-decoration:none; font-weight:600; cursor:pointer; }
+
+/* DASHBOARD */
+.dashboard-layout { display:grid; grid-template-columns:240px 1fr; min-height:calc(100vh - 72px); }
+.sidebar { background:var(--dark); padding:32px 20px; }
+.sidebar-menu { list-style:none; margin-top:32px; }
+.sidebar-menu li { margin-bottom:4px; }
+.sidebar-menu button {
+  width:100%; text-align:left; padding:12px 16px; border:none; border-radius:10px;
+  background:transparent; color:rgba(255,255,255,0.6); font-family:'DM Sans',sans-serif;
+  font-size:14px; cursor:pointer; transition:all .2s; display:flex; align-items:center; gap:10px;
+}
+.sidebar-menu button:hover, .sidebar-menu button.active { background:rgba(124,58,237,0.3); color:white; }
+.dashboard-main { padding:40px; background:#faf8ff; }
+.dashboard-title { font-size:28px; font-weight:800; margin-bottom:8px; }
+.dashboard-sub { color:var(--gray); font-size:15px; margin-bottom:32px; }
+.stats-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; margin-bottom:32px; }
+.stat-card { background:white; border-radius:16px; padding:24px; border:1px solid #e9e3ff; }
+.stat-card-num { font-family:'Syne',sans-serif; font-size:32px; font-weight:800; color:var(--purple); }
+.stat-card-label { font-size:13px; color:var(--gray); margin-top:4px; }
+.requests-list { background:white; border-radius:16px; padding:24px; border:1px solid #e9e3ff; }
+.requests-list h3 { font-size:18px; margin-bottom:20px; }
+.request-item {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 0; border-bottom:1px solid #f3f0ff;
+}
+.request-item:last-child { border-bottom:none; }
+.request-info h4 { font-size:15px; font-weight:600; margin-bottom:4px; }
+.request-info p { font-size:13px; color:var(--gray); }
+.request-actions { display:flex; gap:8px; }
+.btn-accept { padding:8px 16px; background:var(--success); color:white; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; }
+.btn-decline { padding:8px 16px; background:#fee2e2; color:#dc2626; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; }
+.status-badge {
+  padding:4px 12px; border-radius:50px; font-size:12px; font-weight:600;
+}
+.status-pending { background:#fef3c7; color:#92400e; }
+.status-active { background:#d1fae5; color:#065f46; }
+.status-done { background:#ede9fe; color:#5b21b6; }
+
+/* ADD SKILL */
+.add-skill-form { max-width:600px; background:white; border-radius:20px; padding:40px; border:1px solid #e9e3ff; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.char-count { font-size:12px; color:var(--gray); text-align:right; margin-top:4px; }
+textarea.form-input { resize:vertical; min-height:100px; }
+.cat-select-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.cat-toggle {
+  padding:8px 16px; border:1.5px solid #e5e7eb; border-radius:50px;
+  font-size:13px; cursor:pointer; background:white; font-family:'DM Sans',sans-serif;
+  transition:all .2s;
+}
+.cat-toggle.selected { background:var(--purple-faint); border-color:var(--purple); color:var(--purple); font-weight:600; }
+
+/* SWAP MODAL */
+.modal-overlay {
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5);
+  z-index:200; align-items:center; justify-content:center; padding:16px;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:white; border-radius:24px; padding:40px; width:100%; max-width:480px;
+  animation:slideUp .2s ease;
+}
+@keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+.modal h2 { font-size:22px; margin-bottom:8px; }
+.modal-sub { color:var(--gray); margin-bottom:24px; font-size:15px; }
+.modal-actions { display:flex; gap:12px; margin-top:24px; }
+.btn-cancel { flex:1; padding:13px; background:#f3f0ff; color:var(--purple); border:none; border-radius:12px; font-size:15px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; }
+
+/* TOAST */
+.toast {
+  position:fixed; bottom:24px; right:24px; background:var(--dark); color:white;
+  padding:16px 24px; border-radius:14px; font-size:15px; z-index:300;
+  transform:translateY(100px); opacity:0; transition:all .3s;
+  display:flex; align-items:center; gap:10px;
+}
+.toast.show { transform:translateY(0); opacity:1; }
+.toast-icon { width:24px; height:24px; background:var(--success); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; }
+
+/* PROFILE */
+.profile-header { background:linear-gradient(135deg,var(--dark),var(--dark2)); border-radius:20px; padding:40px; color:white; margin-bottom:24px; display:flex; gap:24px; align-items:center; }
+.avatar-lg { width:72px; height:72px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:28px; font-weight:800; color:white; }
+.profile-name { font-size:24px; font-weight:800; margin-bottom:4px; }
+.profile-location { color:rgba(255,255,255,0.6); font-size:15px; }
+
+/* RESPONSIVE */
+@media(max-width:768px) {
+  .dashboard-layout { grid-template-columns:1fr; }
+  .sidebar { display:none; }
+  .form-row { grid-template-columns:1fr; }
+  .hero-stats { gap:24px; }
+  nav { padding:12px 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="showPage('landing')">Vibe<span>Trade</span></div>
+  <div class="nav-links" id="nav-links">
+    <button class="btn-ghost" onclick="showPage('browse')">Browse Skills</button>
+    <button class="btn-ghost" onclick="showPage('login')">Log in</button>
+    <button class="btn-primary" onclick="showPage('signup')">Start Swapping</button>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon">✓</div>
+  <span id="toast-msg">Done!</span>
+</div>
+
+<!-- SWAP MODAL -->
+<div class="modal-overlay" id="swap-modal">
+  <div class="modal">
+    <h2>Request a Swap</h2>
+    <p class="modal-sub" id="modal-skill-name">Python Tutoring → offer your skill in return</p>
+    <div class="form-group">
+      <label class="form-label">Your skill to offer</label>
+      <input class="form-input" placeholder="e.g. Graphic Design, Spanish lessons..." id="offer-skill"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Hours to exchange</label>
+      <select class="form-input">
+        <option>1 hour</option><option>2 hours</option><option>3 hours</option><option>5 hours</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Message</label>
+      <textarea class="form-input" rows="3" placeholder="Introduce yourself and why you're interested..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-full" style="flex:2" onclick="sendSwapRequest()">Send Request</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ LANDING ══════════════ -->
+<div id="page-landing" class="page active">
+  <section id="hero">
+    <div class="hero-bg-dots"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><span></span> No money. Just skills.</div>
+      <h1 class="hero-title">Trade Skills,<br/><em>Not Money.</em></h1>
+      <p class="hero-sub">Connect with people in your city. Exchange what you know for what you need. 1 hour of your skill = 1 hour of theirs.</p>
+      <div class="hero-cta">
+        <button class="btn-lg btn-lg-primary" onclick="showPage('signup')">Start Swapping — It's Free</button>
+        <button class="btn-lg btn-lg-outline" onclick="showPage('browse')">Browse Skills</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">2,400+</div><div class="stat-label">Active traders</div></div>
+        <div class="stat"><div class="stat-num">8,900+</div><div class="stat-label">Swaps completed</div></div>
+        <div class="stat"><div class="stat-num">140+</div><div class="stat-label">Cities worldwide</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:100px 32px; max-width:1000px; margin:0 auto;">
+    <p class="section-label">How it works</p>
+    <h2 class="section-title">Three steps to your first swap</h2>
+    <p class="section-sub">No invoices, no payment apps, no awkward money conversations.</p>
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>Post your skill</h3>
+        <p>Tell the community what you're great at — coding, cooking, music, languages, design, anything.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>Browse & connect</h3>
+        <p>Explore skills in your neighborhood. Find someone whose skill you need, send a swap request.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>Swap & grow</h3>
+        <p>Meet up or go online. Exchange knowledge, leave a review, build your reputation.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="categories-section">
+    <div class="categories-inner">
+      <p class="section-label" style="color:var(--purple-light)">Categories</p>
+      <h2 class="section-title" style="color:white;margin-bottom:16px">What can you trade?</h2>
+      <p class="section-sub">From tech skills to home repairs — if you know it, someone needs it.</p>
+      <div class="cat-grid">
+        <div class="cat-pill" onclick="filterCategory('Tech')"><span class="cat-icon">💻</span> Tech & Coding</div>
+        <div class="cat-pill" onclick="filterCategory('Music')"><span class="cat-icon">🎵</span> Music</div>
+        <div class="cat-pill" onclick="filterCategory('Language')"><span class="cat-icon">🌍</span> Languages</div>
+        <div class="cat-pill" onclick="filterCategory('Cooking')"><span class="cat-icon">🍳</span> Cooking</div>
+        <div class="cat-pill" onclick="filterCategory('Sports')"><span class="cat-icon">⚽</span> Sports & Fitness</div>
+        <div class="cat-pill" onclick="filterCategory('Home')"><span class="cat-icon">🔨</span> Home & Repairs</div>
+        <div class="cat-pill" onclick="filterCategory('Art')"><span class="cat-icon">🎨</span> Art & Design</div>
+        <div class="cat-pill" onclick="filterCategory('Business')"><span class="cat-icon">📊</span> Business</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════ BROWSE ══════════════ -->
+<div id="page-browse" class="page">
+  <div class="browse-section">
+    <p class="section-label">Explore</p>
+    <h2 class="section-title">Browse Skills</h2>
+    <div class="search-bar">
+      <input class="search-input" id="search-input" placeholder="Search skills (e.g. Python, Piano, Spanish...)" oninput="filterSkills()"/>
+      <select class="filter-select" id="cat-filter" onchange="filterSkills()">
+        <option value="">All Categories</option>
+        <option>Tech</option><option>Music</option><option>Language</option>
+        <option>Cooking</option><option>Sports</option><option>Home</option>
+        <option>Art</option><option>Business</option>
+      </select>
+      <select class="filter-select" id="city-filter" onchange="filterSkills()">
+        <option value="">All Cities</option>
+        <option>New York</option><option>London</option><option>Berlin</option>
+        <option>Istanbul</option><option>Tokyo</option><option>Sydney</option>
+      </select>
+      <button class="btn-search" onclick="filterSkills()">Search</button>
+    </div>
+    <div class="skill-grid" id="skill-grid"></div>
+  </div>
+</div>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="page-login" class="page">
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo"><div class="logo">Vibe<span>Trade</span></div></div>
+      <h2 class="auth-title">Welcome back</h2>
+      <p class="auth-sub">Log in to manage your swaps and skills.</p>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" placeholder="you@example.com" id="login-email"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" placeholder="••••••••" id="login-pass"/>
+      </div>
+      <button class="btn-full" onclick="doLogin()">Log in</button>
+      <div class="auth-switch">Don't have an account? <a onclick="showPage('signup')">Sign up free</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SIGNUP ══════════════ -->
+<div id="page-signup" class="page">
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo"><div class="logo">Vibe<span>Trade</span></div></div>
+      <h2 class="auth-title">Join VibeTrade</h2>
+      <p class="auth-sub">Start trading skills with people near you.</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First name</label>
+          <input class="form-input" placeholder="Alex" id="signup-name"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">City</label>
+          <input class="form-input" placeholder="New York" id="signup-city"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" placeholder="you@example.com" id="signup-email"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" placeholder="Min. 8 characters" id="signup-pass"/>
+      </div>
+      <button class="btn-full" onclick="doSignup()">Create free account</button>
+      <div class="auth-switch">Already have an account? <a onclick="showPage('login')">Log in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ DASHBOARD ══════════════ -->
+<div id="page-dashboard" class="page">
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="logo" style="color:var(--purple-light)">Vibe<span style="color:white">Trade</span></div>
+      <ul class="sidebar-menu">
+        <li><button class="active" onclick="showDash('overview')">📊 Overview</button></li>
+        <li><button onclick="showDash('my-skills')">✨ My Skills</button></li>
+        <li><button onclick="showDash('requests')">🔁 Swap Requests</button></li>
+        <li><button onclick="showDash('active')">⚡ Active Swaps</button></li>
+        <li><button onclick="showDash('profile')">👤 Profile</button></li>
+        <li><button onclick="doLogout()" style="margin-top:40px;color:#f87171">🚪 Log out</button></li>
+      </ul>
+    </aside>
+    <main class="dashboard-main" id="dash-content"></main>
+  </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────
+let currentUser = null;
+let skills = [
+  { id:1, name:"Python & AI Tutoring", desc:"Learn Python from scratch or dive into ML/AI. Beginner-friendly.", cat:"Tech", user:"Sarah K.", city:"New York", rating:4.9, reviews:23, color:"#7c3aed" },
+  { id:2, name:"Piano Lessons", desc:"Classical and jazz piano for all levels. Patience guaranteed.", cat:"Music", user:"Marco R.", city:"Berlin", rating:4.8, reviews:17, color:"#0ea5e9" },
+  { id:3, name:"Spanish Conversation", desc:"Native speaker. Practice your Spanish in a relaxed setting.", cat:"Language", user:"Lucia M.", city:"London", rating:5.0, reviews:31, color:"#10b981" },
+  { id:4, name:"Sourdough Bread Baking", desc:"Learn the art of fermentation and baking. Take home your first loaf.", cat:"Cooking", user:"Tom W.", city:"Sydney", rating:4.7, reviews:12, color:"#f59e0b" },
+  { id:5, name:"React & Next.js Dev", desc:"Build modern web apps. Code review and best practices included.", cat:"Tech", user:"Rin T.", city:"Tokyo", rating:4.9, reviews:28, color:"#7c3aed" },
+  { id:6, name:"Yoga & Meditation", desc:"Hatha yoga and mindfulness sessions for stress and flexibility.", cat:"Sports", user:"Ayesha B.", city:"Istanbul", rating:4.6, reviews:9, color:"#ec4899" },
+  { id:7, name:"Logo & Brand Design", desc:"Figma-based design. I'll create your visual identity from scratch.", cat:"Art", user:"Leo G.", city:"New York", rating:4.8, reviews:20, color:"#8b5cf6" },
+  { id:8, name:"Home Plumbing Basics", desc:"Fix leaks, unclog drains, replace fixtures. Practical hands-on.", cat:"Home", user:"Dave P.", city:"London", rating:4.5, reviews:7, color:"#64748b" },
+];
+let mySkills = [];
+let swapRequests = [
+  { id:1, from:"Marco R.", skill:"Piano Lessons", offer:"Python help", status:"pending" },
+  { id:2, from:"Lucia M.", skill:"Spanish", offer:"Yoga sessions", status:"active" },
+];
+
+// ── Navigation ──────────────────────────────────────────────────────────
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  window.scrollTo(0,0);
+  if(p==='browse') renderSkills(skills);
+  if(p==='dashboard') { updateNavLoggedIn(); showDash('overview'); }
+}
+
+function updateNavLoggedIn() {
+  const nl = document.getElementById('nav-links');
+  if(currentUser) {
+    nl.innerHTML = `<button class="btn-ghost" onclick="showPage('browse')">Browse</button>
+    <button class="btn-ghost" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="btn-primary" onclick="showPage('dashboard')">👤 ${currentUser.name}</button>`;
+  }
+}
+
+// ── Auth ──────────────────────────────────────────────────────────────
+function doLogin() {
+  const email = document.getElementById('login-email').value;
+  if(!email) { showToast('⚠ Please enter your email'); return; }
+  currentUser = { name: email.split('@')[0].charAt(0).toUpperCase()+email.split('@')[0].slice(1), city:'New York', email };
+  showToast('Welcome back, '+currentUser.name+'!');
+  setTimeout(()=>{ showPage('dashboard'); }, 800);
+}
+
+function doSignup() {
+  const name = document.getElementById('signup-name').value;
+  const city = document.getElementById('signup-city').value;
+  const email = document.getElementById('signup-email').value;
+  if(!name||!email) { showToast('⚠ Please fill all fields'); return; }
+  currentUser = { name, city: city||'Your City', email };
+  showToast('Welcome to VibeTrade, '+name+'! 🎉');
+  setTimeout(()=>{ showPage('dashboard'); }, 800);
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('nav-links').innerHTML = `
+    <button class="btn-ghost" onclick="showPage('browse')">Browse Skills</button>
+    <button class="btn-ghost" onclick="showPage('login')">Log in</button>
+    <button class="btn-primary" onclick="showPage('signup')">Start Swapping</button>`;
+  showPage('landing');
+  showToast('Logged out. See you soon!');
+}
+
+// ── Skills ──────────────────────────────────────────────────────────────
+function renderSkills(list) {
+  const grid = document.getElementById('skill-grid');
+  if(!list.length) { grid.innerHTML='<p style="color:#9ca3af;padding:40px">No skills found. Try a different search.</p>'; return; }
+  grid.innerHTML = list.map(s => `
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <span class="skill-cat-badge">${s.cat}</span>
+        <span class="skill-stars">${'★'.repeat(Math.round(s.rating))} <span style="color:#9ca3af">${s.rating} (${s.reviews})</span></span>
+      </div>
+      <div class="skill-name">${s.name}</div>
+      <div class="skill-desc">${s.desc}</div>
+      <div class="skill-footer">
+        <div class="skill-user">
+          <div class="avatar" style="background:${s.color}">${s.user.charAt(0)}</div>
+          <div>
+            <div style="font-size:13px;font-weight:600">${s.user}</div>
+            <div class="skill-location">📍 ${s.city}</div>
+          </div>
+        </div>
+        <button class="btn-swap" onclick="openSwapModal('${s.name}')">Request Swap</button>
+      </div>
+    </div>`).join('');
+}
+
+function filterSkills() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const cat = document.getElementById('cat-filter').value;
+  const city = document.getElementById('city-filter').value;
+  const all = [...skills, ...mySkills];
+  const filtered = all.filter(s =>
+    (!q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q)) &&
+    (!cat || s.cat===cat) &&
+    (!city || s.city===city)
+  );
+  renderSkills(filtered);
+}
+
+function filterCategory(cat) {
+  showPage('browse');
+  setTimeout(()=>{
+    document.getElementById('cat-filter').value = cat;
+    filterSkills();
+  }, 100);
+}
+
+// ── Dashboard ──────────────────────────────────────────────────────────
+function showDash(section) {
+  document.querySelectorAll('.sidebar-menu button').forEach(b=>b.classList.remove('active'));
+  const content = document.getElementById('dash-content');
+  const user = currentUser || {name:'User', city:'Your City'};
+
+  if(section==='overview') {
+    document.querySelector('.sidebar-menu button').classList.add('active');
+    content.innerHTML = `
+      <div class="dashboard-title">Good morning, ${user.name} 👋</div>
+      <div class="dashboard-sub">Here's what's happening with your swaps.</div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-card-num">${mySkills.length}</div><div class="stat-card-label">Skills posted</div></div>
+        <div class="stat-card"><div class="stat-card-num">${swapRequests.filter(r=>r.status==='pending').length}</div><div class="stat-card-label">Pending requests</div></div>
+        <div class="stat-card"><div class="stat-card-num">${swapRequests.filter(r=>r.status==='active').length}</div><div class="stat-card-label">Active swaps</div></div>
+        <div class="stat-card"><div class="stat-card-num">0</div><div class="stat-card-label">Completed</div></div>
+      </div>
+      <div class="requests-list">
+        <h3>Recent activity</h3>
+        ${swapRequests.map(r=>`
+          <div class="request-item">
+            <div class="request-info">
+              <h4>${r.from} wants to swap</h4>
+              <p>${r.skill} ↔ ${r.offer}</p>
+            </div>
+            <span class="status-badge status-${r.status}">${r.status}</span>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  else if(section==='my-skills') {
+    content.innerHTML = `
+      <div class="dashboard-title">My Skills</div>
+      <div class="dashboard-sub">Skills you're offering to the community.</div>
+      <div class="add-skill-form" style="margin-bottom:32px">
+        <h3 style="margin-bottom:24px;font-size:20px">Add a new skill</h3>
+        <div class="form-group">
+          <label class="form-label">Skill name</label>
+          <input class="form-input" placeholder="e.g. Guitar Lessons, Excel Tutorials..." id="skill-title"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-input" placeholder="Tell people what you'll teach them and your experience level..." id="skill-desc-input"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <div class="cat-select-grid" id="cat-select-grid">
+            ${['Tech','Music','Language','Cooking','Sports','Home','Art','Business'].map(c=>
+              `<button class="cat-toggle" onclick="toggleCat(this,'${c}')">${c}</button>`
+            ).join('')}
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Hours per week</label>
+            <select class="form-input" id="skill-hours">
+              <option>1-2 hours</option><option>3-5 hours</option><option>5+ hours</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Your city</label>
+            <input class="form-input" placeholder="${user.city}" id="skill-city"/>
+          </div>
+        </div>
+        <button class="btn-full" onclick="addSkill()">Post this skill</button>
+      </div>
+      <div class="skill-grid" id="my-skill-grid">
+        ${mySkills.length ? mySkills.map(s=>`
+          <div class="skill-card">
+            <div class="skill-card-header">
+              <span class="skill-cat-badge">${s.cat}</span>
+              <button onclick="removeSkill(${s.id})" style="background:none;border:none;cursor:pointer;color:#ef4444;font-size:18px">✕</button>
+            </div>
+            <div class="skill-name">${s.name}</div>
+            <div class="skill-desc">${s.desc}</div>
+          </div>`).join('') : '<p style="color:#9ca3af;padding:20px 0">No skills posted yet. Add your first one above!</p>'}
+      </div>`;
+  }
+
+  else if(section==='requests') {
+    content.innerHTML = `
+      <div class="dashboard-title">Swap Requests</div>
+      <div class="dashboard-sub">Manage incoming and outgoing swap requests.</div>
+      <div class="requests-list">
+        <h3>Incoming requests</h3>
+        ${swapRequests.map(r=>`
+          <div class="request-item">
+            <div class="request-info">
+              <h4>${r.from}</h4>
+              <p>Wants: <b>${r.skill}</b> &nbsp;|&nbsp; Offers: <b>${r.offer}</b></p>
+            </div>
+            <div class="request-actions">
+              ${r.status==='pending' ? `
+                <button class="btn-accept" onclick="acceptRequest(${r.id})">Accept</button>
+                <button class="btn-decline" onclick="declineRequest(${r.id})">Decline</button>` :
+                `<span class="status-badge status-${r.status}">${r.status}</span>`}
+            </div>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  else if(section==='active') {
+    const active = swapRequests.filter(r=>r.status==='active');
+    content.innerHTML = `
+      <div class="dashboard-title">Active Swaps</div>
+      <div class="dashboard-sub">Your ongoing skill exchanges.</div>
+      <div class="requests-list">
+        ${active.length ? active.map(r=>`
+          <div class="request-item">
+            <div class="request-info">
+              <h4>Swap with ${r.from}</h4>
+              <p>${r.skill} ↔ ${r.offer}</p>
+            </div>
+            <div class="request-actions">
+              <button class="btn-accept" onclick="completeSwap(${r.id})">Mark Complete</button>
+            </div>
+          </div>`).join('') : '<p style="color:#9ca3af;padding:20px 0">No active swaps yet.</p>'}
+      </div>`;
+  }
+
+  else if(section==='profile') {
+    content.innerHTML = `
+      <div class="profile-header">
+        <div class="avatar-lg" style="background:var(--purple)">${user.name.charAt(0)}</div>
+        <div>
+          <div class="profile-name">${user.name}</div>
+          <div class="profile-location">📍 ${user.city}</div>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <span class="status-badge" style="background:rgba(124,58,237,0.3);color:#c4b5fd">${mySkills.length} skills</span>
+            <span class="status-badge" style="background:rgba(16,185,129,0.2);color:#6ee7b7">Verified</span>
+          </div>
+        </div>
+      </div>
+      <div class="add-skill-form">
+        <h3 style="margin-bottom:24px;font-size:20px">Edit profile</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Name</label>
+            <input class="form-input" value="${user.name}"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">City</label>
+            <input class="form-input" value="${user.city}"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Short bio</label>
+          <textarea class="form-input" rows="3" placeholder="Tell the community a bit about yourself..."></textarea>
+        </div>
+        <button class="btn-full" onclick="showToast('Profile updated!')">Save changes</button>
+      </div>`;
+  }
+}
+
+// ── Skill actions ──────────────────────────────────────────────────────
+let selectedCat = '';
+function toggleCat(btn, cat) {
+  document.querySelectorAll('.cat-toggle').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedCat = cat;
+}
+
+function addSkill() {
+  const title = document.getElementById('skill-title').value;
+  const desc = document.getElementById('skill-desc-input').value;
+  const city = document.getElementById('skill-city').value || (currentUser||{city:'My City'}).city;
+  if(!title) { showToast('⚠ Please enter a skill name'); return; }
+  const colors = ['#7c3aed','#0ea5e9','#10b981','#f59e0b','#ec4899','#8b5cf6'];
+  const s = {
+    id: Date.now(), name: title, desc: desc||'A great skill to trade.',
+    cat: selectedCat||'Other', user:(currentUser||{name:'You'}).name,
+    city, rating:5.0, reviews:0, color:colors[Math.floor(Math.random()*colors.length)]
+  };
+  mySkills.push(s);
+  skills.push(s);
+  showToast('Skill posted! 🎉');
+  setTimeout(()=>showDash('my-skills'), 600);
+}
+
+function removeSkill(id) {
+  mySkills = mySkills.filter(s=>s.id!==id);
+  skills = skills.filter(s=>s.id!==id);
+  showDash('my-skills');
+  showToast('Skill removed.');
+}
+
+function acceptRequest(id) {
+  swapRequests = swapRequests.map(r=> r.id===id ? {...r, status:'active'} : r);
+  showToast('Swap accepted! 🤝');
+  showDash('requests');
+}
+
+function declineRequest(id) {
+  swapRequests = swapRequests.filter(r=>r.id!==id);
+  showToast('Request declined.');
+  showDash('requests');
+}
+
+function completeSwap(id) {
+  swapRequests = swapRequests.map(r=> r.id===id ? {...r, status:'done'} : r);
+  showToast('Swap completed! ⭐ Don\'t forget to leave a review.');
+  showDash('active');
+}
+
+// ── Swap Modal ──────────────────────────────────────────────────────────
+function openSwapModal(skillName) {
+  if(!currentUser) { showPage('signup'); return; }
+  document.getElementById('modal-skill-name').textContent = skillName + ' → offer your skill in return';
+  document.getElementById('swap-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('swap-modal').classList.remove('open');
+}
+
+function sendSwapRequest() {
+  const offer = document.getElementById('offer-skill').value;
+  if(!offer) { showToast('⚠ Please enter your skill to offer'); return; }
+  closeModal();
+  showToast('Swap request sent! 🚀');
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────
+renderSkills(skills);
+</script>
+</body>
+</html>
